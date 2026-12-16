@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>出社RTA</title>
 <meta name="claude:search" content="通勤電車が止まった朝、実在する東京の鉄道・バス・徒歩・タクシー・シェアサイクルを自分で調べて乗り継ぎ、始業9時までに大手町の会社へ滑り込むテキスト入力型のサバイバルゲーム。選択肢はなく、スマホの路線図・運行情報・乗換案内を電池と時間を削りながら調べ、移動手段と行き先を文字で入力する。道中では入場規制や鳩や道案内など理不尽なイベントが行く手をふさぐ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -115,23 +115,42 @@ form{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
 @media(prefers-reduced-motion:reduce){.me{animation:none}.sign .m i{animation:none;position:static}}
 .mnav{display:none}
 @media(max-width:900px){
- header{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 12px 6px;gap:4px 14px;align-items:center;border-bottom:1px solid var(--line)}
- h1{font-size:22px}
- .hud{gap:4px 14px;margin-left:0;width:100%;justify-content:space-between}
- .hud small{font-size:11px}.hud b{font-size:17px}#clock{font-size:22px}
- .tile{height:8px}
- .sign{padding:0 12px}.sign span{padding:5px 10px;font-size:14px}.sign .m i{top:5px}
- main{padding:10px 12px 84px;gap:0}
- .story{height:calc(100dvh - 200px);max-height:none;min-height:360px}
- .goal{padding:6px 12px;font-size:13px}.goal b{font-size:16px}.goal .gdir{margin-left:0;width:100%}
- .where{padding:8px 12px}.where b{font-size:19px}
- #log{padding:10px 12px}#log p{grid-template-columns:3em minmax(0,1fr);gap:6px;font-size:15px}
- form{padding:8px 12px}
- .phone{border-radius:24px;padding:10px 8px 10px}
- .scr{height:calc(100dvh - 300px);min-height:380px}
+ /* 画面の実寸（--app-h：JSで計測）にぴったり収めるアプリ型レイアウト。中身はログだけがスクロール */
+ html,body{height:var(--app-h,100%);overflow:hidden;overscroll-behavior:none}
+ body{display:flex;flex-direction:column}
+ .tile,header,.sign,.mnav{flex:none}
+ header,.sign,main{width:100%;max-width:none;margin-inline:0}
+ header{background:var(--bg);padding:calc(6px + env(safe-area-inset-top)) 12px 4px;gap:2px 14px;align-items:center;border-bottom:1px solid var(--line)}
+ h1{font-size:20px}
+ .hud{gap:2px 14px;margin-left:0;width:100%;justify-content:space-between}
+ .hud div{grid-auto-flow:column;align-items:baseline;gap:6px}
+ .hud small{font-size:11px}.hud b{font-size:17px}#clock{font-size:20px}
+ .tile{height:6px}
+ .sign{padding:0 12px;margin-top:4px}.sign span{padding:4px 10px;font-size:13px}.sign .m i{top:4px}
+ main{flex:1;min-height:0;padding:6px 8px;gap:0;display:flex;flex-direction:column}
+ .story{flex:1;min-height:0;max-height:none}
+ .goal{padding:5px 12px;font-size:13px;gap:2px 8px}.goal b{font-size:15px}.goal .gdir{margin-left:auto}
+ .where{padding:6px 12px;gap:4px 8px}.where b{font-size:17px}.chip{font-size:12px}
+ .scn{height:128px}
+ #log{min-height:0;overscroll-behavior:contain;padding:8px 12px}#log p{grid-template-columns:3em minmax(0,1fr);gap:6px;font-size:15px}
+ form{padding:6px 10px}
+ .resp{min-height:0;overscroll-behavior:contain}
+ .phone{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:22px;padding:8px 8px 8px}
+ .scr{flex:1;min-height:0;height:auto}
+ .app{overscroll-behavior:contain}
+ .pw{margin-top:6px}.pw button{min-height:40px;padding:6px 16px}
  body:not(.vp) .phone{display:none}
  body.vp .story{display:none}
- .mnav{display:grid;grid-template-columns:1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom));gap:8px}
+ .mnav{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom));gap:8px}
+ /* 背の低い画面（Xなどアプリ内ブラウザ）：装飾を省いて操作領域を確保 */
+ body.short .sign,body.short h1,body.short .tile{display:none}
+ body.short .goal span:not(.gdir):not(.flag){display:none}
+ body.short .scn{height:96px}
+ body.short .mnav button{min-height:44px}
+ body.short .mnav small{display:none}
+ /* キーボード表示中：入力欄とログを最優先 */
+ body.kb .sign,body.kb h1,body.kb .tile,body.kb .goal,body.kb .mnav,body.kb .where .chips{display:none}
+ body.kb .scn{height:64px}
  .mnav button{min-height:52px;border:2px solid var(--ink);background:none;border-radius:6px;font-weight:700;font-size:16px}
  .mnav button.on{background:var(--ink);color:var(--bg)}
  .mnav small{display:block;font-size:11px;font-weight:400}
@@ -374,6 +393,24 @@ function hud(){
   $('#vgs').textContent=S.over?'終了':S.busy?'移動中…':'';
 }
 const mob=()=>matchMedia('(max-width:900px)').matches;
+// アプリ内ブラウザ（X等）は100vhが当てにならないので、実際に見えている高さを測って使う
+let maxH=0,lastW=0;
+function fitApp(){
+  const vv=window.visualViewport,h=Math.round(vv?vv.height:innerHeight),w=innerWidth;
+  if(w!==lastW){lastW=w;maxH=0}
+  const typing=/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'');
+  if(!typing)maxH=Math.max(maxH,h);
+  document.documentElement.style.setProperty('--app-h',h+'px');
+  const b=document.body;
+  b.classList.toggle('kb',mob()&&typing&&maxH>0&&h<maxH*.8);
+  b.classList.toggle('short',mob()&&(maxH||h)<700);
+  if(mob()&&(window.scrollY||document.documentElement.scrollTop))scrollTo(0,0);
+}
+addEventListener('resize',fitApp);
+if(window.visualViewport){visualViewport.addEventListener('resize',fitApp);visualViewport.addEventListener('scroll',fitApp)}
+addEventListener('focusin',()=>setTimeout(fitApp,60));
+addEventListener('focusout',()=>setTimeout(fitApp,120));
+fitApp();
 function showView(p){
   document.body.classList.toggle('vp',p);$('#vph').classList.toggle('on',p);$('#vg').classList.toggle('on',!p);
   if(!p&&S.phone&&mob())phoneOn(false);
@@ -656,7 +693,7 @@ async function move(mode,tok){
 const cv=$('#cv'),g2=cv.getContext('2d'),H=64;let W=160,SCL=3;
 let SC={m:'platform',c:'#f15a22',lab:'',crowd:0,t0:0},FX=null;
 const slow=matchMedia('(prefers-reduced-motion: reduce)').matches?.25:1;
-function fitScene(){const b=$('#scn');if(!b.clientHeight)return;SCL=Math.max(1,Math.round(b.clientHeight/H));W=Math.ceil(b.clientWidth/SCL)+1;cv.width=W;cv.height=H;cv.style.width=W*SCL+'px';cv.style.height=H*SCL+'px'}
+function fitScene(){const b=$('#scn');if(!b.clientHeight)return;{const s=b.clientHeight/H;SCL=s>=2?Math.round(s):Math.max(1,s)}W=Math.ceil(b.clientWidth/SCL)+1;cv.width=W;cv.height=H;cv.style.width=W*SCL+'px';cv.style.height=H*SCL+'px'}
 const scnRO=new ResizeObserver(fitScene);scnRO.observe($('#scn'));
 function scene(m,o={}){SC={m,c:o.c||SC.c,lab:o.lab??'',crowd:o.crowd||0,train:o.train,metro:o.metro,late:o.late,t0:performance.now()};$('#sl').textContent=SC.lab;$('#sl').style.borderColor=SC.c}
 function setLab(t){SC.lab=t;$('#sl').textContent=t}
