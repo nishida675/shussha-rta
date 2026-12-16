@@ -21,7 +21,6 @@ button{cursor:pointer}
 .tile{height:14px;background:var(--yel) repeating-linear-gradient(90deg,transparent 0 10px,rgba(0,0,0,.12) 10px 12px)}
 header{max-width:1240px;margin:auto;padding:18px 16px 8px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end}
 h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;letter-spacing:.02em}
-.sub{margin:4px 0 0;color:var(--mute);font-size:14px}
 .hud{display:flex;flex-wrap:wrap;gap:10px 22px;margin-left:auto}
 .hud div{display:grid}
 .hud small{font-size:13px;color:var(--mute)}
@@ -68,7 +67,6 @@ form{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
 #cmd{flex:1;font-size:17px;padding:10px 12px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);min-height:48px}
 #cmd:disabled{opacity:.5}
 .go{background:var(--ink);color:var(--bg);border:0;border-radius:4px;padding:0 18px;font-weight:700;min-height:48px}
-.hint{font-size:13px;color:var(--mute);padding:0 16px 12px;margin:0}
 /* phone */
 .phone{background:#0d0e10;border-radius:34px;padding:14px 12px 16px;color:#eee;align-self:start;position:sticky;top:10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 @media(max-width:900px){.phone{position:static}}
@@ -118,7 +116,7 @@ form{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
 .mnav{display:none}
 @media(max-width:900px){
  header{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 12px 6px;gap:4px 14px;align-items:center;border-bottom:1px solid var(--line)}
- h1{font-size:22px}.sub{display:none}
+ h1{font-size:22px}
  .hud{gap:4px 14px;margin-left:0;width:100%;justify-content:space-between}
  .hud small{font-size:11px}.hud b{font-size:17px}#clock{font-size:22px}
  .tile{height:8px}
@@ -128,7 +126,7 @@ form{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
  .goal{padding:6px 12px;font-size:13px}.goal b{font-size:16px}.goal .gdir{margin-left:0;width:100%}
  .where{padding:8px 12px}.where b{font-size:19px}
  #log{padding:10px 12px}#log p{grid-template-columns:3em minmax(0,1fr);gap:6px;font-size:15px}
- form{padding:8px 12px}.hint{padding:0 12px 8px;font-size:12px}
+ form{padding:8px 12px}
  .phone{border-radius:24px;padding:10px 8px 10px}
  .scr{height:calc(100dvh - 300px);min-height:380px}
  body:not(.vp) .phone{display:none}
@@ -301,7 +299,7 @@ let S;
 function fresh(){
   S={time:START,loc:'中野',ride:'JC',money:2480,bat:25,busy:false,phone:false,tab:'map',ev:0,spent:0,dist:0,used:[],pending:null,over:false,rig:0,q:[],
      st:{JC:{s:'suspend',r:'高円寺駅付近での線路内立ち入り',n:'運転再開見込み 9:40'},JB:{s:'delay',r:'中央線快速の運転見合わせによる混雑・振替輸送'},T:{s:'delay',r:'JR線との直通運転中止・振替輸送による混雑'}},
-     rs:[{g:'JB',at:'中野',until:START+10},{g:'T',at:'中野',until:START+22}],drain:0,seen:new Set(),
+     rs:[{g:'JB',at:'中野',until:START+10},{g:'T',at:'中野',until:START+22}],drain:0,
      ph:{ra:null,rb:'',wa:null,wb:'',rh:[],wh:[],rmsg:'',wmsg:'',pinfo:'',sc:{}}};
   sched(DEAD+40,()=>setSt('JC','ok','運転再開'));
   sched(START+R(40,60),()=>{if(S.st.JB&&S.st.JB.s==='delay')setSt('JB','ok','ダイヤ回復')});
@@ -460,7 +458,7 @@ async function run(raw){
   if(/^並|ならぶ/.test(t))return queue();
   if(/待/.test(t)){const m=Math.min(20,parseInt(t.replace(/\D/g,''))||3);S.busy=true;hud();await step(m,`その場で${m}分待った。`);S.busy=false;hud();return}
   if(/案内|看板|掲示|駅の地図/.test(t))return info();
-  if(tok.st.includes('*秋葉原')||tok.st.some(s=>s.startsWith('*')))return log(`${tok.st.find(s=>s.startsWith('*')).slice(1)}は、このゲームの地図の外だ。大手町と逆方向に用はない。`,'sys');
+  if(tok.st.some(s=>s.startsWith('*')))return log(`${tok.st.find(s=>s.startsWith('*')).slice(1)}は、このゲームの地図の外だ。大手町と逆方向に用はない。`,'sys');
   if(/タクシー|taxi/.test(t))return move('taxi',tok);
   if(/自転車|チャリ|サイクル|バイク/.test(t))return move('bike',tok);
   if(/走|ダッシュ|かけ足|駆け/.test(t))return move('run',tok);
